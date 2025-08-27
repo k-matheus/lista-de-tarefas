@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>To-Do List</title>
+    <link rel="stylesheet" href="Style.css" />
+</head>
+<body>
+    <h1>- -Lista de Tarefas- -</h1>
+    
+    <!-- Botão para alternar modo escuro/claro -->
+    <button id="toggleModo">Modo Claro</button>
+    
+    <!-- Campo para digitar nova tarefa -->
+    <input type="text" id="novaTarefa" placeholder="Digite sua tarefa" />
+    <!-- Botão para adicionar tarefa -->
+    <button id="botaoAdicionar">Adicionar</button>
+    <button id="botaoLimparTudo">Limpar tudo</button>
+    <!-- Lista onde as tarefas vão aparecer -->
+    <ul id="listaTarefa"></ul>
+    <!-- Mensagem de feedback -->
+    <div id="mensagemStatus" class="mensagem-oculta"></div>
+
+    <script>
+        // -------------------------
+        // Função: Cria um item <li> para a tarefa
+        // Adiciona evento de clique para remover a tarefa
+        // -------------------------
+        function criarItemTarefa(tarefaTexto) {
+            const li = document.createElement("li");
+            li.textContent = tarefaTexto;
+
+            // Ao clicar na tarefa, ela é removida
+            li.addEventListener("click", function () {
+                li.remove();
+                salvarTarefas(); // Atualiza o localStorage
+            });
+
+            return li;
+        }
+
+        // -------------------------
+        // Função: Exibe mensagem de sucesso ou erro
+        // -------------------------
+        function mostrarMensagem(texto, tipo) {
+            const div = document.getElementById("mensagemStatus");
+            div.textContent = texto;
+
+            // Aplica a classe com base no tipo (sucesso ou erro)
+            div.className = tipo + " mensagem-visivel";
+
+            // Remove após 3 segundos
+            setTimeout(() => {
+                div.className = tipo + " mensagem-oculta";
+            }, 3000);
+        }
+
+        // -------------------------
+        // Função: Adiciona uma nova tarefa à lista
+        // -------------------------
+        function adicionarTarefa() {
+            const input = document.getElementById("novaTarefa");
+            const tarefa = input.value.trim();
+
+            // Verifica se a tarefa não está vazia
+            if (tarefa === "") {
+                mostrarMensagem("Digite uma tarefa válida!", "erro");
+                return;
+            }
+
+            // Cria e adiciona a tarefa na lista
+            const li = criarItemTarefa(tarefa);
+            document.getElementById("listaTarefa").appendChild(li);
+
+            // Limpa o campo de entrada
+            input.value = "";
+
+            // Salva a lista atualizada no localStorage
+            salvarTarefas();
+            mostrarMensagem("Tarefa adicionada com sucesso!", "sucesso");
+        }
+
+        // -------------------------
+        // Função: Salva todas as tarefas no localStorage
+        // -------------------------
+        function salvarTarefas() {
+            const lista = document.getElementById("listaTarefa");
+            const itens = lista.getElementsByTagName("li");
+            const tarefas = [];
+
+            // Percorre todos os itens e salva os textos
+            for (let i = 0; i < itens.length; i++) {
+                tarefas.push(itens[i].textContent);
+            }
+
+            // Armazena as tarefas como JSON
+            localStorage.setItem("tarefas", JSON.stringify(tarefas));
+        }
+
+        // -------------------------
+        // Função: Carrega tarefas salvas do localStorage ao abrir a página
+        // -------------------------
+        function carregarTarefas() {
+            const tarefasSalvas = localStorage.getItem("tarefas");
+
+            if (tarefasSalvas) {
+                const tarefas = JSON.parse(tarefasSalvas);
+                const lista = document.getElementById("listaTarefa");
+
+                // Adiciona cada tarefa à lista
+                tarefas.forEach(tarefa => {
+                    const li = criarItemTarefa(tarefa);
+                    lista.appendChild(li);
+                });
+            }
+        }
+
+        // -------------------------
+        // Função: Alterna entre modo claro e escuro
+        // -------------------------
+        const btnToggle = document.getElementById('toggleModo');
+        const body = document.body;
+
+        btnToggle.addEventListener('click', () => {
+            const modoClaroAtivo = body.classList.toggle('modo-claro');
+            btnToggle.textContent = modoClaroAtivo ? 'Modo Escuro' : 'Modo Claro';
+
+            mostrarMensagem(
+                modoClaroAtivo ? 'Modo claro ativado!' : 'Modo escuro ativado!',
+                'sucesso'
+            );
+        });
+
+        // -------------------------
+        // Eventos
+        // -------------------------
+
+        // Clique no botão "Adicionar"
+        document.getElementById("botaoAdicionar").addEventListener("click", adicionarTarefa);
+
+        // Pressionar "Enter" dentro do campo de texto também adiciona a tarefa
+        document.getElementById("novaTarefa").addEventListener("keydown", function (event) {
+            if (event.key === "Enter") {
+                adicionarTarefa();
+            }
+        });
+
+        // Carrega as tarefas salvas ao abrir a página
+        window.addEventListener("load", carregarTarefas);
+        //clique no botão "limpar tudo"
+        document.getElementById("botaoLimparTudo").addEventListener("click", limparTodasTarefas);
+
+        function limparTodasTarefas() {
+            const lista = document.getElementById("listaTarefa");
+            lista.innerHTML = ""; // limpa a lista
+
+            localStorage.removeItem("tarefas"); // remove do localStorage
+
+            mostrarMensagem("Todas as tarefas foram removidas!", "sucesso"); // 'sucesso' em minúsculo
+        }
+
+        
+    </script>
+</body>
+</html>
